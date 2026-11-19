@@ -18,7 +18,11 @@ module.exports = {
   // The ONLY browser origin allowed to call this API: the institutional
   // GitHub Pages host. Never widen this to '*' — the API serves student
   // records and must not be callable from arbitrary websites.
-  corsOrigin: process.env.CORS_ORIGIN || 'https://madrassafalkiyyat-sudo.github.io',
+  // One origin or a comma-separated list (old GitHub Pages app + app.madrassa.pk).
+  corsOrigin: (process.env.CORS_ORIGIN || 'https://madrassafalkiyyat-sudo.github.io')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
   jwtExpires: process.env.JWT_EXPIRES || '1h',
   // Refresh tokens are effectively PERMANENT (Mufti, 2026-10-31: a student
   // who logged in once on a device must never be asked again on that
