@@ -238,6 +238,29 @@ router.post('/admin/submissions/remove', async (req, res) => {
   return res.json({ ok: true, points });
 });
 
+// POST /api/course/admin/submissions/late — admin sets or clears a
+// submission's late flag (Mufti 2026-12-03: the late penalty may be
+// waived for a student by admin decision — e.g. a submission the admin
+// accepts as on time). Marks are never touched; points are recomputed
+// by the one rule in lib/course.js, so clearing the flag restores full
+// points and setting it halves them. The decision is stamped on the
+// record (lateFlagBy/lateFlagAt) so the grade history stays auditable.
+router.post('/admin/submissions/late', async (req, res) => {
+  const { submissionId, late } = req.body || {};
+  if (!submissionId || typeof late !== 'boolean') {
+    return fail(res, 400, 'bad_request', 'اندراج اور تاخیر کی حیثیت درکار ہے');
+  }
+  const db = await getDb();
+  const sub = await db.collection('assignmentSubmissions').findOne({ _id: String(submissionId) });
+  if (!sub) return fail(res, 404, 'not_found', 'اندراج نہیں ملا');
+  await db.collection('assignmentSubmissions').updateOne(
+    { _id: sub._id },
+    { $set: { late: !!late, lateFlagBy: req.user.email, lateFlagAt: new Date().toISOString() } }
+  );
+  const points = await course.recomputeCoursePoints(db, sub.email);
+  return res.json({ ok: true, late: !!late, points });
+});
+
 // GET /api/course/admin/gradebook — one row per registered student:
 // per-session attendance, per-assignment marks, totals. Attendance is
 // derived by the ONE canonical rule (lib/course.js attStateFor):
