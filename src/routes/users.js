@@ -254,8 +254,11 @@ router.post('/me/competitions', requireApproved, async (req, res) => {
   const existing = await db.collection('competitions').findOne({ _id: id, email: req.user.email });
   const doc = { ...data, _id: id, id, email: req.user.email,
     name: data.name || req.user.name || '',
-    mobile: data.mobile || req.user.mobile || '',
-    uni: data.uni || req.user.uni || '', degree: data.degree || req.user.degree || '',
+    mobile: data.whatsapp || data.mobile || req.user.mobile || '',
+    whatsapp: data.whatsapp || data.mobile || req.user.mobile || '',
+    uni: data.uni || data.university || req.user.uni || '',
+    semester: data.semester || req.user.semester || '',
+    degree: data.degree || req.user.degree || '',
     date: (existing && existing.date) || data.date || now,
     registeredAt: (existing && existing.registeredAt) || now,
     updatedAt: now };
@@ -269,6 +272,14 @@ router.post('/me/competitions', requireApproved, async (req, res) => {
 // which lands it in the Drive «Articles» folder under the student's
 // name and marks the record synced. Only .doc/.docx are accepted.
 router.post('/me/competitions/article', requireApproved, async (req, res) => {
+  // Mufti 2026-12-15: article receipt only 10–20 Feb 2027 (Asia/Karachi).
+  // Before/after that window the server refuses uploads outright.
+  const nowMs = Date.now();
+  const openMs = Date.UTC(2027, 1, 9, 19, 0, 0);   // 10 Feb 2027 00:00 PKT
+  const closeMs = Date.UTC(2027, 1, 20, 19, 0, 0); // 21 Feb 2027 00:00 PKT
+  if (nowMs < openMs || nowMs >= closeMs) {
+    return fail(res, 403, 'receipt_closed', 'آرٹیکل وصولی صرف 10 تا 20 فروری 2027 کے درمیان ہوگی');
+  }
   const { fileName, dataBase64, competitionId, title } = req.body || {};
   if (!fileName || !dataBase64) return fail(res, 400, 'bad_request', 'فائل درکار ہے');
   if (!/\.(docx|doc)$/i.test(String(fileName))) return fail(res, 400, 'bad_file', 'صرف Word فائل (.docx) اپلوڈ کریں');
