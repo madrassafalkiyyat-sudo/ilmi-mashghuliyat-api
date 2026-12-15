@@ -250,9 +250,40 @@ router.post('/me/competitions', requireApproved, async (req, res) => {
   if (!data || typeof data !== 'object') return fail(res, 400, 'bad_request', 'ڈیٹا درکار ہے');
   const db = await getDb();
   const id = data.id || `c${Date.now().toString(36)}`;
-  const doc = { ...data, _id: id, id, email: req.user.email, date: new Date().toISOString() };
+  const now = new Date().toISOString();
+  const existing = await db.collection('competitions').findOne({ _id: id, email: req.user.email });
+  const doc = { ...data, _id: id, id, email: req.user.email,
+    name: data.name || req.user.name || '',
+    mobile: data.mobile || req.user.mobile || '',
+    uni: data.uni || req.user.uni || '', degree: data.degree || req.user.degree || '',
+    date: (existing && existing.date) || data.date || now,
+    registeredAt: (existing && existing.registeredAt) || now,
+    updatedAt: now };
   await db.collection('competitions').updateOne({ _id: id, email: req.user.email }, { $set: doc }, { upsert: true });
   return res.status(201).json({ doc });
+});
+
+// POST /api/users/me/competitions/article — Word article upload for the
+// research article competition (Mufti, 2026-12-15). The file arrives
+// base64 in JSON (10MB body limit) and is stored for the daily sync,
+// which lands it in the Drive «Articles» folder under the student's
+// name and marks the record synced. Only .doc/.docx are accepted.
+router.post('/me/competitions/article', requireApproved, async (req, res) => {
+  const { fileName, dataBase64, competitionId, title } = req.body || {};
+  if (!fileName || !dataBase64) return fail(res, 400, 'bad_request', 'فائل درکار ہے');
+  if (!/\.(docx|doc)$/i.test(String(fileName))) return fail(res, 400, 'bad_file', 'صرف Word فائل (.docx) اپلوڈ کریں');
+  const buf = Buffer.from(String(dataBase64), 'base64');
+  if (!buf.length || buf.length > 8 * 1024 * 1024) return fail(res, 400, 'bad_file', 'فائل کا سائز درست نہیں');
+  const db = await getDb();
+  const id = `art-${req.user.email.replace(/[^a-z0-9]/gi, '')}-${Date.now().toString(36)}`;
+  const doc = { _id: id, id, email: req.user.email, name: req.user.name || '',
+    competitionId: competitionId || 'article-competition-4-2026',
+    title: title || '', fileName: String(fileName), size: buf.length,
+    dataBase64: String(dataBase64), uploadedAt: new Date().toISOString(),
+    syncedToDrive: false, driveFileId: null };
+  await db.collection('articleUploads').insertOne(doc);
+  const { dataBase64: _omit, ...pub } = doc;
+  return res.status(201).json({ doc: pub });
 });
 
 router.post('/me/messages', requireApproved, async (req, res) => {

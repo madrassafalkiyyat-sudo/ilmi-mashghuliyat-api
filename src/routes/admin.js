@@ -206,7 +206,7 @@ router.get('/migration', async (req, res) => {
 // Admin list views (FRONTEND-MAP §5): read-only lists for collections the
 // admin console needs beyond /content. sessionSecrets is deliberately
 // NOT here — it has its own route below so the code path is explicit.
-const ADMIN_LISTABLE = ['sessionArchive', 'counselLogs', 'messages', 'sessionAttendees', 'competitions', 'transfers', 'starRequests', 'courseSessions', 'courses', 'starTeam', 'certificates', 'mailQueue', 'starRecommendations', 'attendanceClaims', 'dashboardData', 'achievements'];
+const ADMIN_LISTABLE = ['sessionArchive', 'counselLogs', 'messages', 'sessionAttendees', 'competitions', 'transfers', 'starRequests', 'courseSessions', 'courses', 'starTeam', 'certificates', 'mailQueue', 'starRecommendations', 'attendanceClaims', 'dashboardData', 'achievements', 'articleUploads'];
 
 // POST /api/admin/achievements/:id/spotlight-visibility — the admin's
 // «چھپائیں» control on the automatic home spotlight (Mufti, 2026-11-03):
