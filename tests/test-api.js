@@ -298,7 +298,13 @@ test('profile gate reads both top-level and profile fields (migrated shape)', as
   assert.deepEqual(profileMissing(complete), []);
   const empty = { profile: {} };
   const miss = profileMissing(empty);
-  assert.ok(miss.includes('document') && miss.includes('linkedin') && miss.includes('scholar') && miss.includes('uni') && miss.includes('madrasa') && miss.includes('degree') && miss.includes('whatsapp'));
+  assert.ok(miss.includes('document') && miss.includes('uni') && miss.includes('madrasa') && miss.includes('degree') && miss.includes('whatsapp'));
+  assert.ok(!miss.includes('linkedin') && !miss.includes('scholar'), 'LinkedIn/Google Scholar are optional (Mufti 2026-12-18)');
+  const noSocial = {
+    uni: 'U', madrasa: 'M', degree: 'BS',
+    profile: { docName: 'd', whatsapp: 'w', gender: 'خاتون' },
+  };
+  assert.deepEqual(profileMissing(noSocial), [], 'profile complete without LinkedIn/Google Scholar');
   const womanNoPhoto = {
     uni: 'U', madrasa: 'M', degree: 'BS',
     profile: { docName: 'd', linkedin: 'l', scholar: 's', whatsapp: 'w', gender: 'خاتون' },

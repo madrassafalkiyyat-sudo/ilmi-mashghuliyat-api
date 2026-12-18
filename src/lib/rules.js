@@ -102,8 +102,11 @@ function visionHash(text) {
 }
 
 // ---------- profile gate ----------
-// Required for every student: document (docName), LinkedIn, Google Scholar,
-// university, madrasa, degree, WhatsApp. Photo is mandatory for men only
+// Required for every student: document (docName), university, madrasa,
+// degree, WhatsApp. LinkedIn and Google Scholar are OPTIONAL (Mufti,
+// 2026-12-18): students were stuck registering because of them, so a
+// profile without them is complete; if made later, the URL can be pasted
+// in and is accepted. Photo is mandatory for men only
 // (gender === 'مرد'); women are never required to upload a photo, and
 // women's photos are never shown publicly (spotlights/star lists).
 //
@@ -120,8 +123,6 @@ function profileMissing(user) {
   const has = (v) => v !== undefined && v !== null && String(v).trim() !== '';
   const pick = (...vals) => vals.find((v) => has(v));
   if (!has(pick(p.docName))) miss.push('document');
-  if (!has(pick(p.linkedin))) miss.push('linkedin');
-  if (!has(pick(p.scholar))) miss.push('scholar');
   if (!has(pick(u.uni, p.uni))) miss.push('uni');
   if (!has(pick(u.madrasa, p.madrasa))) miss.push('madrasa');
   if (!has(pick(u.degree, p.degree))) miss.push('degree');
