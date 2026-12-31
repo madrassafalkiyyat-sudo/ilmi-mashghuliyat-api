@@ -252,6 +252,16 @@ router.post('/me/competitions', requireApproved, async (req, res) => {
   const id = data.id || `c${Date.now().toString(36)}`;
   const now = new Date().toISOString();
   const existing = await db.collection('competitions').findOne({ _id: id, email: req.user.email });
+  // Mufti 2026-12-31: round-four registration closed 30 Dec 2026 (31 Dec
+  // 00:00 PKT). New registrations are refused server-side; students who
+  // already registered may still edit their details/title, and the
+  // February article receipt route below is unaffected.
+  const regCloseMs = Date.UTC(2026, 11, 30, 19, 0, 0);
+  if (!existing && data.kind === 'registration' &&
+      (data.competitionId || 'article-competition-4-2026') === 'article-competition-4-2026' &&
+      Date.now() >= regCloseMs) {
+    return fail(res, 403, 'registration_closed', 'مسابقے کی رجسٹریشن بند ہو چکی ہے — آخری تاریخ 30 دسمبر 2026 تھی');
+  }
   const doc = { ...data, _id: id, id, email: req.user.email,
     name: data.name || req.user.name || '',
     mobile: data.whatsapp || data.mobile || req.user.mobile || '',
